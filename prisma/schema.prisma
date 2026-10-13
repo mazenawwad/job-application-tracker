@@ -30,4 +30,16 @@ model User {
   email        String        @unique
   passwordHash String
   applications Application[]
+  emailVerifiedAt   DateTime?
+  verificationToken VerificationToken?
+}
+
+model VerificationToken {
+  id Int @id @default(autoincrement())
+  tokenHash String @unique
+  userId Int @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

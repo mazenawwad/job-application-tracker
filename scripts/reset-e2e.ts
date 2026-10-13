@@ -15,6 +15,7 @@ async function resetE2EDatabase() {
       data: {
         email: "test@test.com",
         passwordHash,
+        emailVerifiedAt: new Date()
       },
     });
 

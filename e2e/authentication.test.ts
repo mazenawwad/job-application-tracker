@@ -35,18 +35,20 @@ test("navigates from signup to login", async ({ page }) => {
   await expect(page).toHaveURL("/login");
 });
 
-test("signs up successfully and redirects to applications", async ({
-  page,
-}) => {
+test("signs up successfully and redirects to check email", async ({ page }) => {
   await page.goto("/signup");
   const id = nanoid(10);
-  await page.getByLabel("Email").fill(`validemail${id}@mail.com`);
+  const email = `validemail${id}@mail.com`;
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("Password1");
   await page.getByLabel("Confirm Password").fill("Password1");
   await page.getByRole("button", { name: "Sign Up" }).click();
-  await expect(page).toHaveURL("/applications");
-  await page.reload();
-  await expect(page).toHaveURL("/applications");
+  await expect(page).toHaveURL(
+    `/check-email?email=${encodeURIComponent(email.toLowerCase())}`,
+  );
+  await expect(
+    page.getByRole("heading", { name: "Check your email" }),
+  ).toBeVisible();
 });
 
 test("rejects mismatched passwords and remains on signup", async ({ page }) => {
@@ -63,15 +65,16 @@ test("rejects mismatched passwords and remains on signup", async ({ page }) => {
 test("prevents duplicate emails", async ({ page }) => {
   await page.goto("/signup");
   const id = nanoid(10);
-  await page.getByLabel("Email").fill(`valid${id}@mail.com`);
+  const email = `valid${id}@mail.com`;
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("Password1");
   await page.getByLabel("Confirm Password").fill("Password1");
   await page.getByRole("button", { name: "Sign Up" }).click();
-  await expect(page).toHaveURL("/applications");
-  await page.getByRole("button", { name: "Logout" }).click();
-  await expect(page).toHaveURL("/login");
+  await expect(page).toHaveURL(
+    `/check-email?email=${encodeURIComponent(email.toLowerCase())}`,
+  );
   await page.goto("/signup");
-  await page.getByLabel("Email").fill(`valid${id}@mail.com`);
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("Password1");
   await page.getByLabel("Confirm Password").fill("Password1");
   await page.getByRole("button", { name: "Sign Up" }).click();
@@ -79,20 +82,22 @@ test("prevents duplicate emails", async ({ page }) => {
   await expect(page).toHaveURL("/signup");
 });
 
-test("redirects authenticated users away from auth and root pages", async ({page})=>{
+test("redirects authenticated users away from auth and root pages", async ({
+  page,
+}) => {
   await login(page);
 
-  await page.goto("/signup")
-  await expect(page).toHaveURL("/applications")
+  await page.goto("/signup");
+  await expect(page).toHaveURL("/applications");
 
-  await page.goto("/login")
-  await expect(page).toHaveURL("/applications")
+  await page.goto("/login");
+  await expect(page).toHaveURL("/applications");
 
-  await page.goto("/")
-  await expect(page).toHaveURL("/applications")
-})
+  await page.goto("/");
+  await expect(page).toHaveURL("/applications");
+});
 
-test("takes unauthenticated users to login page", async ({page})=>{
-  await page.goto("/")
+test("takes unauthenticated users to login page", async ({ page }) => {
+  await page.goto("/");
   await expect(page).toHaveURL("/login");
-})
+});

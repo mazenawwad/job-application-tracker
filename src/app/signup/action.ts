@@ -1,11 +1,13 @@
 "use server";
 
 import { Prisma } from "@/generated/prisma/client";
+import { sendVerificationEmail } from "@/lib/email/send-verification-email";
 import prisma from "@/lib/prisma";
 import { userSchema } from "@/lib/validations/users/user";
 import bcrypt from "bcryptjs";
+import { redirect } from "next/navigation";
+import crypto from "node:crypto";
 import z from "zod";
-import { signIn } from "../../../auth";
 
 export type SignUpState = {
   errors: {
@@ -36,12 +38,29 @@ export async function signUp(
   }
   const passwordHash = await bcrypt.hash(result.data.password, 12);
 
+  const verificationToken = crypto.randomBytes(32).toString("hex");
+  const tokenHash = crypto
+    .createHash("sha256")
+    .update(verificationToken)
+    .digest("hex");
+
+  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
   try {
-    await prisma.user.create({
-      data: {
-        email: result.data.email,
-        passwordHash,
-      },
+    await prisma.$transaction(async (tx) => {
+      const newUser = await tx.user.create({
+        data: {
+          email: result.data.email,
+          passwordHash,
+        },
+      });
+
+      await tx.verificationToken.create({
+        data: {
+          userId: newUser.id,
+          tokenHash,
+          expiresAt,
+        },
+      });
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -58,11 +77,8 @@ export async function signUp(
       },
     };
   }
-  await signIn("credentials", {
-    email: result.data.email,
-    password: result.data.password,
-    redirectTo: "/applications",
-  });
+  await sendVerificationEmail(result.data.email, verificationToken);
+  redirect(`/check-email?email=${encodeURIComponent(result.data.email)}`);
   return {
     errors: {},
   };
