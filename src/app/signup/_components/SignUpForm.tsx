@@ -12,6 +12,7 @@ export default function SignUpForm() {
   return (
     <div className="flex justify-center flex-col items-center">
       <form
+        noValidate
         action={formAction}
         className="gap-5 py-10 flex mt-30 flex-col items-center justify-center rounded-md"
       >

@@ -6,6 +6,7 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
@@ -14,6 +15,7 @@ datasource db {
 
 model Application {
   id        Int      @id @default(autoincrement())
+  userId    Int
   company   String
   position  String
   status    String
@@ -21,23 +23,34 @@ model Application {
   notes     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  userId    Int
-  user      User    @relation(fields: [userId], references: [id])
+
+  user      User     @relation(fields: [userId], references: [id])
 }
 
 model User {
-  id           Int           @id @default(autoincrement())
-  email        String        @unique
-  passwordHash String
-  applications Application[]
-  emailVerifiedAt   DateTime?
-  verificationToken VerificationToken?
+  id                 Int                 @id @default(autoincrement())
+  email              String              @unique
+  passwordHash       String
+  applications       Application[]
+  emailVerifiedAt    DateTime?
+  verificationToken  VerificationToken?
+  passwordResetToken PasswordResetToken?
 }
 
 model VerificationToken {
-  id Int @id @default(autoincrement())
-  tokenHash String @unique
-  userId Int @unique
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique
+  userId    Int      @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique
+  userId    Int      @unique
   createdAt DateTime @default(now())
   expiresAt DateTime
 

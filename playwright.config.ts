@@ -1,6 +1,4 @@
   import { defineConfig, devices } from '@playwright/test';
-import globalSetuo from './e2e/global-setup';
-
   /**
    * Read environment variables from file.
    * https://github.com/motdotla/dotenv
@@ -21,7 +19,7 @@ import globalSetuo from './e2e/global-setup';
     forbidOnly: !!process.env.CI,
     /* Retry on CI only */
     retries: process.env.CI ? 2 : 0,
-    /* Opt out of parallel tests on CI. */
+    /* Have 4 workers running parallel tests on CI. */
     workers: 4,
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */
     reporter: 'html',

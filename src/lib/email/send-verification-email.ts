@@ -1,10 +1,8 @@
-import { Resend } from "resend";
+import { sendEmail } from "./send-email";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 export async function sendVerificationEmail(email: string, token: string) {
   const verificationUrl = `${process.env.APP_URL}/verify-email?token=${token}`;
-  const {data, error}= await resend.emails.send({
-    from: "Job Tracker <noreply@mazenawwad.dev>",
+  await sendEmail({
     to: email,
     subject: "Verify your email",
     html: `
@@ -19,8 +17,4 @@ export async function sendVerificationEmail(email: string, token: string) {
       </div>
       `,
   });
-  if(error){
-    throw new Error(`Failed to send verification email: ${error.message}`);
-  }
-  return data;
 }

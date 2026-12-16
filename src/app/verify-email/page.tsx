@@ -48,5 +48,5 @@ export default async function VerifyEmailPage({
       },
     });
   });
-  redirect("/login?")
+  redirect("/login")
 }

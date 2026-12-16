@@ -14,9 +14,10 @@ const LoginForm = () => {
   const errorMessage =
     state.errors.credentials?.[0] ?? state.errors.general?.[0];
   return (
-    <div className="flex justify-center flex-col items-center">
+    <div className="flex h-screen justify-center flex-col items-center">
       <form
-        className="gap-5 py-10 flex mt-30 flex-col items-center justify-center rounded-md"
+        noValidate
+        className="gap-5 py-10 mb-30 flex flex-col items-center justify-center rounded-md"
         action={formAction}
       >
         <label htmlFor="email" className="sr-only">
@@ -39,6 +40,9 @@ const LoginForm = () => {
           className="bg-white px-30 py-3 placeholder:italic text-black/90"
           placeholder="Enter your password"
         />
+        <Link className="underline text-blue-500" href={"/forgot-password"}>
+          Forgot Password?
+        </Link>
         <button
           disabled={isPending}
           type="submit"

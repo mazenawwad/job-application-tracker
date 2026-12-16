@@ -11,6 +11,9 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/job_tracker_test
       AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+      E2E_TESTING: "true"
+      EMAIL_TRANSPORT: fake
+      APP_URL: http://localhost:3000
     services:
       postgres:
         image: postgres:17

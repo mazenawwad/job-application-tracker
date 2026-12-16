@@ -36,7 +36,7 @@ export default async function CheckEmailPage({
         </p>
 
         <div className="text-sm text-gray-500">
-          <span>Didn't receive the email?{" "}</span>
+          <span>Didn&apos;t receive the email?{" "}</span>
           <form action={resendVerificationEmail}>
             <input name="email" type="hidden" value={email ?? ""} />
             <button
