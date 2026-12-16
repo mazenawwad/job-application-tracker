@@ -20,18 +20,20 @@ export default function EditApplicationForm(prop: Props) {
     updateApplication,
     initialState,
   );
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [dismissedState, setDismissedState] =
+    useState<EditApplicationFormState | null>(null);
+
+  const isSuccess = state.success && dismissedState !== state;
 
   useEffect(() => {
     if (!state.success) return;
-    setIsSuccess(true);
+
     const timeout = setTimeout(() => {
-      setIsSuccess(false);
+      setDismissedState(state);
     }, 3000);
 
     return () => clearTimeout(timeout);
   }, [state]);
-
   return (
     <form
       className="flex flex-col items-center justify-start gap-3 max-w-2xl"

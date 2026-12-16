@@ -1,19 +1,18 @@
+import { Prisma } from "@/generated/prisma/client";
+import { applicationStatuses } from "@/lib/application-status";
+import { getCurrentPage } from "@/lib/pagination/pagination";
 import prisma from "@/lib/prisma";
+import { sortOptions } from "@/lib/sort-option";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { auth } from "../../../auth";
 import ApplicationForm from "./_components/ApplicationForm";
+import ApplicationStatistics from "./_components/ApplicationStatistics";
+import ApplicationStatisticsSkeleton from "./_components/ApplicationStatisticsSkeleton";
 import ApplicationStatus from "./_components/ApplicationStatus";
 import DeleteApplication from "./_components/DeleteApplication";
-import { redirect } from "next/navigation";
 import LogoutButton from "./_components/LogoutButton";
-import Link from "next/link";
-import { applicationStatuses } from "@/lib/application-status";
-import { sortOptions } from "@/lib/sort-option";
-import { Prisma } from "@/generated/prisma/client";
-import z from "zod";
-import ApplicationStatistics from "./_components/ApplicationStatistics";
-import { Suspense } from "react";
-import ApplicationStatisticsSkeleton from "./_components/ApplicationStatisticsSkeleton";
-import { getCurrentPage } from "@/lib/pagination/pagination";
 
 export default async function ApplicationsPage({
   searchParams,

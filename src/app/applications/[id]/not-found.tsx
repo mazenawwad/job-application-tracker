@@ -1,10 +1,12 @@
+import Link from "next/link";
+
 export default function NoApplicationFound() {
   return (
     <div>
-      This application doesn't exist. Go back to list of applications{" "}
-      <a className="underline text-blue-500" href="/applications">
+      This application doesn&apos;t exist. Go back to list of applications{" "}
+      <Link className="underline text-blue-500" href="/applications">
         here
-      </a>
+      </Link>
     </div>
   );
 }

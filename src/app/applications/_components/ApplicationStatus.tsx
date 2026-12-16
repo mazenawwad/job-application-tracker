@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { updateApplicationStatus } from "../action";
 import type { StatusFormState } from "../action";
 import { applicationStatuses } from "@/lib/application-status";
@@ -14,21 +14,41 @@ const initialState: StatusFormState = {
   success: false,
 };
 const ApplicationStatus = ({ status, id }: Props) => {
+  const [isEditing, setIsEditing] = useState(false);
+
+  async function handleUpdate(
+    previousState: StatusFormState,
+    formData: FormData,
+  ) {
+    const result = await updateApplicationStatus(previousState, formData);
+
+    if (result.success) {
+      startTransition(() => {
+        setIsEditing(false);
+      });
+    }
+
+    return result;
+  }
+
   const [state, formAction, isPending] = useActionState(
-    updateApplicationStatus,
+    handleUpdate,
     initialState,
   );
-  const [isEditing, setIsEditing] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+
+  const [dismissedState, setDismissedState] = useState<StatusFormState | null>(
+    null,
+  );
+
+  const isSuccess = state.success && dismissedState !== state;
 
   const errorMessage = state.errors.status?.[0] ?? state.errors.general?.[0];
 
   useEffect(() => {
     if (!state.success) return;
-    setIsEditing(false);
-    setIsSuccess(true);
+
     const timeout = setTimeout(() => {
-      setIsSuccess(false);
+      setDismissedState(state);
     }, 3000);
 
     return () => clearTimeout(timeout);
@@ -48,7 +68,7 @@ const ApplicationStatus = ({ status, id }: Props) => {
       </div>
       <button
         className="px-2 py-1 rounded-full bg-blue-700 text-white"
-        onClick={() => setIsEditing(!isEditing)}
+        onClick={() => setIsEditing(true)}
       >
         {" "}
         Edit Status
